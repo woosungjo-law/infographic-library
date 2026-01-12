@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>인포그래픽 프롬프트 라이브러리 v2.0</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-left h1 {
+            color: #667eea;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header-info {
+            display: flex;
+            gap: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .info-badge {
+            background: #667eea;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #48bb78;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #38a169;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(72, 187, 120, 0.4);
+        }
+
+        .btn-danger {
+            background: #f56565;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #e53e3e;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(245, 101, 101, 0.4);
+        }
+
+        .btn-outline {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-outline:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .add-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .add-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .upload-area {
+            border: 3px dashed #cbd5e0;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f7fafc;
+        }
+
+        .upload-area:hover {
+            border-color: #667eea;
+            background: #edf2f7;
+        }
+
+        .upload-area.dragover {
+            border-color: #667eea;
+            background: #e6f2ff;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+            color: #667eea;
+        }
+
+        .image-preview {
+            margin-top: 20px;
+            display: none;
+        }
+
+        .image-preview img {
+            max-width: 300px;
+            max-height: 300px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            transition: transform 0.3s;
+        }
+
+        .card:hover .card-image {
+            transform: scale(1.05);
+        }
+
+        .card-content {
+            padding: 20px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+
+        .card-description {
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .card-prompt {
+            background: #f7fafc;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #4a5568;
+            line-height: 1.6;
+            max-height: 80px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(245, 101, 101, 0.9);
+            color: white;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            display: none;
+            transition: all 0.3s;
+            z-index: 10;
+        }
+
+        .card:hover .delete-btn {
+            display: block;
+        }
+
+        .delete-btn:hover {
+            background: rgba(229, 62, 62, 1);
+            transform: rotate(90deg);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            max-width: 900px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .modal-header h2 {
+            color: #2d3748;
+            font-size: 24px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 32px;
+            color: #a0aec0;
+            cursor: pointer;
+            transition: color 0.3s;
+            line-height: 1;
+        }
+
+        .close-btn:hover {
+            color: #667eea;
+        }
+
+        .modal-body {
+            padding: 25px;
+        }
+
+        .modal-image {
+            width: 100%;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .modal-info {
+            margin-bottom: 20px;
+        }
+
+        .modal-info h3 {
+            color: #2d3748;
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .modal-info p {
+            color: #718096;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .prompt-box {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+            margin-bottom: 20px;
+        }
+
+        .prompt-box h4 {
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .prompt-text {
+            color: #4a5568;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            padding: 20px 25px;
+            border-top: 2px solid #e2e8f0;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #48bb78;
+            color: white;
+            padding: 16px 24px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            display: none;
+            align-items: center;
+            gap: 12px;
+            z-index: 2000;
+            animation: slideInRight 0.3s;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .toast.show {
+            display: flex;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: white;
+        }
+
+        .empty-state-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            opacity: 0.7;
+        }
+
+        .empty-state h2 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .welcome-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 3000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .welcome-modal.active {
+            display: flex;
+        }
+
+        .welcome-content {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            text-align: center;
+            animation: slideUp 0.5s;
+        }
+
+        .welcome-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        .welcome-content h2 {
+            color: #667eea;
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+
+        .welcome-content p {
+            color: #4a5568;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+
+        .welcome-features {
+            text-align: left;
+            margin: 30px 0;
+            padding: 20px;
+            background: #f7fafc;
+            border-radius: 12px;
+        }
+
+        .welcome-features h3 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .welcome-features ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .welcome-features li {
+            padding: 8px 0;
+            color: #4a5568;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .welcome-features li:before {
+            content: "✓";
+            color: #48bb78;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .header-actions {
+                width: 100%;
+            }
+
+            .btn {
+                flex: 1;
+                justify-content: center;
+            }
+
+            .gallery {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <div class="header-left">
+                    <h1>📊 인포그래픽 프롬프트 라이브러리 v2.0</h1>
+                    <div class="header-info">
+                        <div class="info-item">
+                            <span>저장된 항목:</span>
+                            <span class="info-badge" id="itemCount">0</span>
+                        </div>
+                        <div class="info-item">
+                            <span id="lastUpdate">마지막 업데이트: -</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" onclick="exportData()">
+                        📤 데이터 내보내기
+                    </button>
+                    <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">
+                        📥 데이터 가져오기
+                    </button>
+                    <button class="btn btn-danger" onclick="clearAllData()">
+                        🗑️ 전체 초기화
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <input type="file" id="importFile" class="file-input" accept=".json" onchange="importData(event)">
+
+        <div class="add-section">
+            <h2>✨ 새 인포그래픽 추가</h2>
+            <form id="addForm">
+                <div class="form-group">
+                    <label for="title">제목 *</label>
+                    <input type="text" id="title" required placeholder="인포그래픽 제목을 입력하세요">
+                </div>
+
+                <div class="form-group">
+                    <label for="description">설명 (선택)</label>
+                    <input type="text" id="description" placeholder="간단한 설명을 입력하세요">
+                </div>
+
+                <div class="form-group">
+                    <label for="prompt">프롬프트 *</label>
+                    <textarea id="prompt" required placeholder="Claude/ChatGPT에 입력할 프롬프트를 작성하세요"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>이미지 업로드 *</label>
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-icon">📁</div>
+                        <p><strong>클릭</strong>하여 이미지 선택 또는 <strong>드래그 앤 드롭</strong></p>
+                        <p style="font-size: 12px; color: #718096; margin-top: 10px;">권장: 500KB 이하, 1920px 이하</p>
+                    </div>
+                    <input type="file" id="imageInput" accept="image/*" style="display: none;">
+                    <div class="image-preview" id="imagePreview">
+                        <img id="previewImage" alt="미리보기">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; font-size: 16px;">
+                    ➕ 추가하기
+                </button>
+            </form>
+        </div>
+
+        <div id="gallery" class="gallery"></div>
+    </div>
+
+    <div class="modal" id="detailModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle"></h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <img id="modalImage" class="modal-image" alt="">
+                <div class="modal-info">
+                    <p id="modalDescription"></p>
+                </div>
+                <div class="prompt-box">
+                    <h4>📝 프롬프트</h4>
+                    <div class="prompt-text" id="modalPrompt"></div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-outline" onclick="editItem()">✏️ 편집</button>
+                <button class="btn btn-primary" onclick="copyPrompt()">📋 프롬프트 복사</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="welcome-modal" id="welcomeModal">
+        <div class="welcome-content">
+            <div class="welcome-icon">🎉</div>
+            <h2>환영합니다!</h2>
+            <p>인포그래픽 프롬프트 라이브러리 v2.0에 오신 것을 환영합니다.</p>
+            <div class="welcome-features">
+                <h3>🆕 새로운 기능</h3>
+                <ul>
+                    <li>데이터 내보내기/가져오기로 집↔사무실 데이터 동기화</li>
+                    <li>저장된 항목 수와 마지막 업데이트 시간 표시</li>
+                    <li>전체 초기화 기능 (안전 확인 2단계)</li>
+                    <li>개선된 UI와 사용성</li>
+                </ul>
+            </div>
+            <p style="margin-top: 20px;"><strong>💡 팁:</strong> CodePen에 저장한 데이터가 있다면, 먼저 백업하신 후 "데이터 가져오기"로 복구하세요!</p>
+            <button class="btn btn-primary" onclick="closeWelcome()" style="margin-top: 20px; width: 100%;">
+                시작하기
+            </button>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">
+        <span id="toastMessage"></span>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'infographic-library';
+        const WELCOME_KEY = 'infographic-library-welcomed-v2';
+        let libraryData = { items: [] };
+        let currentEditId = null;
+        let currentImageData = null;
+
+        // 초기화
+        function init() {
+            loadData();
+            setupEventListeners();
+            renderGallery();
+            updateStats();
+            
+            // 첫 방문 시 환영 메시지
+            if (!localStorage.getItem(WELCOME_KEY)) {
+                document.getElementById('welcomeModal').classList.add('active');
+            }
+        }
+
+        function closeWelcome() {
+            document.getElementById('welcomeModal').classList.remove('active');
+            localStorage.setItem(WELCOME_KEY, 'true');
+        }
+
+        function setupEventListeners() {
+            const uploadArea = document.getElementById('uploadArea');
+            const imageInput = document.getElementById('imageInput');
+
+            uploadArea.addEventListener('click', () => imageInput.click());
+
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('dragover');
+            });
+
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                const file = e.dataTransfer.files[0];
+                if (file && file.type.startsWith('image/')) {
+                    handleImageUpload(file);
+                }
+            });
+
+            imageInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    handleImageUpload(file);
+                }
+            });
+
+            document.getElementById('addForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                saveItem();
+            });
+
+            // ESC 키로 모달 닫기
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeModal();
+                }
+            });
+
+            // 모달 외부 클릭으로 닫기
+            document.getElementById('detailModal').addEventListener('click', (e) => {
+                if (e.target.id === 'detailModal') {
+                    closeModal();
+                }
+            });
+        }
+
+        function handleImageUpload(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    let width = img.width;
+                    let height = img.height;
+
+                    // 최대 크기 600px로 리사이징
+                    const maxSize = 600;
+                    if (width > maxSize || height > maxSize) {
+                        if (width > height) {
+                            height = (height / width) * maxSize;
+                            width = maxSize;
+                        } else {
+                            width = (width / height) * maxSize;
+                            height = maxSize;
+                        }
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    // 70% 품질로 압축
+                    currentImageData = canvas.toDataURL('image/jpeg', 0.7);
+                    
+                    document.getElementById('previewImage').src = currentImageData;
+                    document.getElementById('imagePreview').style.display = 'block';
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function saveItem() {
+            if (!currentImageData && !currentEditId) {
+                showToast('❌ 이미지를 업로드해주세요');
+                return;
+            }
+
+            const title = document.getElementById('title').value.trim();
+            const description = document.getElementById('description').value.trim();
+            const prompt = document.getElementById('prompt').value.trim();
+
+            if (!title || !prompt) {
+                showToast('❌ 필수 항목을 입력해주세요');
+                return;
+            }
+
+            const now = new Date().toISOString();
+
+            if (currentEditId) {
+                // 수정 모드
+                const item = libraryData.items.find(i => i.id === currentEditId);
+                if (item) {
+                    item.title = title;
+                    item.description = description;
+                    item.prompt = prompt;
+                    if (currentImageData) {
+                        item.image = currentImageData;
+                    }
+                    item.updatedAt = now;
+                    showToast('✅ 수정되었습니다');
+                }
+                currentEditId = null;
+            } else {
+                // 새로 추가
+                const newItem = {
+                    id: Date.now().toString(),
+                    title,
+                    description,
+                    prompt,
+                    image: currentImageData,
+                    createdAt: now,
+                    updatedAt: now
+                };
+                libraryData.items.unshift(newItem);
+                showToast('✅ 추가되었습니다');
+            }
+
+            saveData();
+            resetForm();
+            renderGallery();
+            updateStats();
+        }
+
+        function resetForm() {
+            document.getElementById('addForm').reset();
+            document.getElementById('imagePreview').style.display = 'none';
+            currentImageData = null;
+            currentEditId = null;
+        }
+
+        function renderGallery() {
+            const gallery = document.getElementById('gallery');
+            
+            if (libraryData.items.length === 0) {
+                gallery.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📊</div>
+                        <h2>아직 저장된 인포그래픽이 없습니다</h2>
+                        <p>위에서 새 인포그래픽을 추가해보세요!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            gallery.innerHTML = libraryData.items.map(item => `
+                <div class="card" onclick="showDetail('${item.id}')">
+                    <button class="delete-btn" onclick="event.stopPropagation(); deleteItem('${item.id}')" title="삭제">✕</button>
+                    <img src="${item.image}" alt="${item.title}" class="card-image">
+                    <div class="card-content">
+                        <div class="card-title">${item.title}</div>
+                        ${item.description ? `<div class="card-description">${item.description}</div>` : ''}
+                        <div class="card-prompt">${item.prompt.substring(0, 100)}${item.prompt.length > 100 ? '...' : ''}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showDetail(id) {
+            const item = libraryData.items.find(i => i.id === id);
+            if (!item) return;
+
+            currentEditId = id;
+
+            document.getElementById('modalTitle').textContent = item.title;
+            document.getElementById('modalImage').src = item.image;
+            document.getElementById('modalDescription').textContent = item.description || '설명 없음';
+            document.getElementById('modalPrompt').textContent = item.prompt;
+            document.getElementById('detailModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('detailModal').classList.remove('active');
+            currentEditId = null;
+        }
+
+        function editItem() {
+            const item = libraryData.items.find(i => i.id === currentEditId);
+            if (!item) return;
+
+            document.getElementById('title').value = item.title;
+            document.getElementById('description').value = item.description || '';
+            document.getElementById('prompt').value = item.prompt;
+            currentImageData = item.image;
+            document.getElementById('previewImage').src = item.image;
+            document.getElementById('imagePreview').style.display = 'block';
+
+            closeModal();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast('✏️ 편집 모드 - 수정 후 "추가하기" 버튼을 누르세요');
+        }
+
+        function deleteItem(id) {
+            if (!confirm('정말 삭제하시겠습니까?')) return;
+
+            libraryData.items = libraryData.items.filter(i => i.id !== id);
+            saveData();
+            renderGallery();
+            updateStats();
+            showToast('✅ 삭제되었습니다');
+        }
+
+        function copyPrompt() {
+            const promptText = document.getElementById('modalPrompt').textContent;
+            navigator.clipboard.writeText(promptText).then(() => {
+                showToast('✅ 프롬프트가 복사되었습니다');
+            });
+        }
+
+        function updateStats() {
+            document.getElementById('itemCount').textContent = libraryData.items.length;
+            
+            if (libraryData.items.length > 0) {
+                const latest = libraryData.items.reduce((a, b) => 
+                    new Date(a.updatedAt) > new Date(b.updatedAt) ? a : b
+                );
+                const date = new Date(latest.updatedAt);
+                const now = new Date();
+                const diff = Math.floor((now - date) / 1000 / 60);
+                
+                let timeText;
+                if (diff < 1) timeText = '방금 전';
+                else if (diff < 60) timeText = `${diff}분 전`;
+                else if (diff < 1440) timeText = `${Math.floor(diff / 60)}시간 전`;
+                else timeText = `${Math.floor(diff / 1440)}일 전`;
+                
+                document.getElementById('lastUpdate').textContent = `마지막 업데이트: ${timeText}`;
+            } else {
+                document.getElementById('lastUpdate').textContent = '마지막 업데이트: -';
+            }
+        }
+
+        // 데이터 내보내기
+        function exportData() {
+            if (libraryData.items.length === 0) {
+                showToast('❌ 내보낼 데이터가 없습니다');
+                return;
+            }
+
+            const dataStr = JSON.stringify(libraryData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            
+            const now = new Date();
+            const dateStr = now.toISOString().slice(0, 19).replace(/:/g, '-');
+            a.download = `infographic-backup-${dateStr}.json`;
+            
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showToast('✅ 데이터를 내보냈습니다 (다운로드 폴더 확인)');
+        }
+
+        // 데이터 가져오기
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    
+                    if (!importedData.items || !Array.isArray(importedData.items)) {
+                        showToast('❌ 올바른 백업 파일이 아닙니다');
+                        return;
+                    }
+
+                    const action = confirm(
+                        `백업 파일에 ${importedData.items.length}개의 항목이 있습니다.\n\n` +
+                        `확인 = 기존 데이터에 추가\n` +
+                        `취소 = 기존 데이터 덮어쓰기`
+                    );
+
+                    if (action) {
+                        // 추가 모드
+                        const existingIds = new Set(libraryData.items.map(i => i.id));
+                        const newItems = importedData.items.filter(i => !existingIds.has(i.id));
+                        libraryData.items = [...libraryData.items, ...newItems];
+                        showToast(`✅ ${newItems.length}개 항목을 추가했습니다`);
+                    } else {
+                        // 덮어쓰기 모드
+                        if (!confirm('⚠️ 기존 데이터가 모두 삭제됩니다. 계속하시겠습니까?')) {
+                            return;
+                        }
+                        libraryData = importedData;
+                        showToast(`✅ ${importedData.items.length}개 항목을 불러왔습니다`);
+                    }
+
+                    saveData();
+                    renderGallery();
+                    updateStats();
+                } catch (error) {
+                    showToast('❌ 파일을 읽는 중 오류가 발생했습니다');
+                    console.error(error);
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // 전체 초기화
+        function clearAllData() {
+            if (!confirm('⚠️ 모든 데이터를 삭제하시겠습니까?\n이 작업은 되돌릴 수 없습니다!')) {
+                return;
+            }
+
+            if (!confirm('⚠️⚠️ 정말로 삭제하시겠습니까?\n마지막 확인입니다!')) {
+                return;
+            }
+
+            libraryData = { items: [] };
+            saveData();
+            renderGallery();
+            updateStats();
+            showToast('✅ 모든 데이터가 삭제되었습니다');
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    libraryData = JSON.parse(saved);
+                } catch (e) {
+                    libraryData = { items: [] };
+                }
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(libraryData));
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // 앱 시작
+        init();
+    </script>
+</body>
+</html>
